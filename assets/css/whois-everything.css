@@ -9,6 +9,102 @@
   --max: 1800px;
 }
 
+/* ---------- theme colors: dark (default) and light ---------- */
+:root {
+  --we-field: #0d111a;
+  --we-strong: #dfe5ff;
+  --we-accent: #b8c4ff;
+  --we-label: #8d98ad;
+  --we-note: #677184;
+  --we-faint: #596273;
+  --we-sub: #8f98aa;
+  --we-error: #ff9d9d;
+  --we-rule: rgba(181, 195, 255, 0.28);
+  --we-shadow: rgba(0, 0, 0, 0.3);
+}
+:root[data-theme="light"] {
+  --bg: #f1f3fa;
+  --panel: #ffffff;
+  --panel2: #eef1f9;
+  --text: #161a26;
+  --muted: #566074;
+  --faint: #8a93a6;
+  --line: rgba(30, 42, 90, 0.16);
+  --blue: #4b5fe3;
+  --cyan: #0b8a93;
+  color-scheme: light;
+
+  --we-field: #f7f8fd;
+  --we-strong: #1a2040;
+  --we-accent: #3a4bc4;
+  --we-label: #5b6579;
+  --we-note: #6a7387;
+  --we-faint: #8a93a6;
+  --we-sub: #566074;
+  --we-error: #b42323;
+  --we-rule: rgba(58, 75, 196, 0.3);
+  --we-shadow: rgba(30, 42, 90, 0.12);
+}
+
+/* parts of the shared site styles that have fixed dark colors */
+:root[data-theme="light"] .site-header {
+  background: rgba(241, 243, 250, 0.82);
+}
+:root[data-theme="light"] .brand-mark {
+  color: #3a4bc4;
+  border-color: rgba(75, 95, 227, 0.5);
+}
+:root[data-theme="light"] .menu-toggle {
+  color: var(--text);
+}
+:root[data-theme="light"] .section-kicker {
+  color: #5b6579;
+}
+:root[data-theme="light"] .filter-btn {
+  color: #566074;
+}
+:root[data-theme="light"] .filter-btn:hover,
+:root[data-theme="light"] .filter-btn.active {
+  background: #1d2447;
+  border-color: #1d2447;
+  color: #f2f4f8;
+}
+:root[data-theme="light"] .footer-note {
+  color: #6a7387;
+}
+:root[data-theme="light"] .social-links a {
+  color: #566074;
+}
+:root[data-theme="light"] .social-links a:hover {
+  color: #1d2447;
+}
+@media (max-width: 680px) {
+  :root[data-theme="light"] .nav {
+    background: rgba(241, 243, 250, 0.97);
+  }
+  :root[data-theme="light"] .nav-link {
+    border-bottom-color: rgba(30, 42, 90, 0.08);
+  }
+}
+
+/* V.R.U.A artwork on the light page: keep the dark badge, make the orbits visible */
+:root[data-theme="light"] .we-art .orbit {
+  border-color: rgba(75, 95, 227, 0.4);
+}
+:root[data-theme="light"] .we-art .orbit-b {
+  border-color: rgba(11, 138, 147, 0.4);
+}
+:root[data-theme="light"] .we-art .core,
+:root[data-theme="light"] .we-art .core > span {
+  color: #f2f4f8; /* the badge stays dark, so its text must stay light */
+}
+
+/* smooth color change while switching */
+html.theme-fade body,
+html.theme-fade body * {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+
 .hidden {
   display: none !important;
 }
@@ -18,17 +114,17 @@ main {
   overflow-x: clip;
 }
 
-/* ---------- heading: centered text, V.R.U.A badge at the top right ---------- */
+/* ---------- heading: centered text, V.R.U.A right after the title ---------- */
 .we-heading {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 760px) 1fr;
-  align-items: start;
   margin-top: 8px;
 }
 .we-heading-text {
-  grid-column: 2;
-  grid-row: 1;
   text-align: center;
+}
+.we-title-row {
+  position: relative;
+  display: inline-block; /* as wide as the title text, so the artwork can sit right after it */
+  max-width: 100%;
 }
 .we-heading .page-title {
   margin-top: 22px;
@@ -40,7 +136,7 @@ main {
 .we-heading-text p {
   margin: 16px auto 0;
   max-width: 560px;
-  color: #8f98aa;
+  color: var(--we-sub);
   font-size: 14px;
   line-height: 1.8;
 }
@@ -57,7 +153,7 @@ main {
   display: block;
   text-align: center;
   font-size: 9px;
-  color: #9ca9c5;
+  color: var(--we-label);
   margin-bottom: 10px;
 }
 .tool-label::after {
@@ -69,14 +165,14 @@ main {
   border: 1px solid var(--line);
   border-radius: 4px;
   outline: none;
-  background: #0d111a;
+  background: var(--we-field);
   color: var(--text);
   font: 500 14px var(--mono);
   letter-spacing: 0.04em;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .we-search input::placeholder {
-  color: #596273;
+  color: var(--we-faint);
 }
 .we-search input:focus {
   border-color: var(--blue);
@@ -86,13 +182,19 @@ main {
 /* V.R.U.A + Sapsappy: the same artwork as the home page hero, scaled down.
    (the orbits and the swimming fish are driven by animation.js, like on index.html) */
 .we-art-wrap {
-  position: relative;
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  width: 220px;
-  height: 140px;
-  margin-right: 34px; /* keeps the wide orbit inside the screen edge */
+  /* the artwork is the theme switch */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 180px;
+  height: 114px;
+  margin: -57px 0 0 -28px;
 }
 .we-art {
   position: absolute;
@@ -102,13 +204,25 @@ main {
   width: 490px;
   height: 300px;
   margin: -150px 0 0 -245px;
-  transform: scale(0.45);
+  transform: scale(0.37);
   transform-origin: center;
   pointer-events: none;
 }
-/* the fish is drawn at its normal size inside the scaled artwork; keep it from catching clicks */
+/* clicks go to the switch button, not to the artwork inside it */
 .we-art .orbit-fish {
   pointer-events: none;
+}
+.we-art-wrap:hover .we-art,
+.we-art-wrap:focus-visible .we-art {
+  filter: brightness(1.15);
+}
+.we-art-wrap:focus-visible {
+  outline: 1px dashed var(--blue);
+  outline-offset: -6px;
+  border-radius: 50%;
+}
+.we-art-wrap:active .we-art {
+  opacity: 0.75;
 }
 
 /* ---------- three action buttons ---------- */
@@ -142,12 +256,12 @@ main {
 .message.error {
   background: rgba(255, 107, 107, 0.07);
   border-color: rgba(255, 107, 107, 0.35);
-  color: #ff9d9d;
+  color: var(--we-error);
 }
 .message.loading {
   background: rgba(139, 156, 255, 0.07);
   border-color: rgba(139, 156, 255, 0.35);
-  color: #b8c4ff;
+  color: var(--we-accent);
 }
 
 /* ---------- tabs (only used on narrower screens, where one card is shown at a time) ---------- */
@@ -183,15 +297,42 @@ main {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.12em;
-  color: #b8c4ff;
+  color: var(--we-accent);
 }
+/* "Reference: link" line under each column title (only the first 10 characters of the link are shown) */
+.we-col-title {
+  margin-bottom: 6px;
+}
+.we-ref {
+  margin: 0 0 12px;
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  color: var(--we-label);
+}
+.we-ref a {
+  color: var(--we-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(184, 196, 255, 0.4);
+}
+.we-ref a:hover,
+.we-ref a:focus-visible {
+  color: var(--text);
+  text-decoration-color: var(--text);
+  outline: none;
+}
+.we-ref-spacer {
+  visibility: hidden; /* keeps the three cards lined up */
+}
+
 .we-card {
   flex: 1;
   padding: 22px 22px 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: linear-gradient(180deg, rgba(130, 148, 255, 0.05), rgba(130, 148, 255, 0.01) 60%), var(--panel);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 30px 80px var(--we-shadow);
 }
 .we-soon {
   display: grid;
@@ -203,7 +344,7 @@ main {
 .we-soon span {
   font-size: 11px;
   letter-spacing: 0.16em;
-  color: #677184;
+  color: var(--we-note);
 }
 
 /* label : value rows */
@@ -222,24 +363,24 @@ main {
   font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8d98ad;
+  color: var(--we-label);
 }
 .info-value {
   display: block;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.6;
-  color: #dfe5ff;
+  color: var(--we-strong);
   overflow-wrap: anywhere;
 }
 .info-heading {
   margin: 14px 0 2px;
   padding-top: 14px;
-  border-top: 1px solid rgba(181, 195, 255, 0.28);
+  border-top: 1px solid var(--we-rule);
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #b8c4ff;
+  color: var(--we-accent);
 }
 
 /* lists (name servers, records) */
@@ -266,18 +407,18 @@ main {
   position: absolute;
   left: 0;
   font: 11px var(--mono);
-  color: #677184;
+  color: var(--we-note);
 }
 .item-main {
   font-size: 12px;
   font-weight: 500;
   line-height: 1.6;
-  color: #dfe5ff;
+  color: var(--we-strong);
   overflow-wrap: anywhere;
 }
 .item-line {
   font: 11px/1.6 var(--mono);
-  color: #8d98ad;
+  color: var(--we-label);
   overflow-wrap: anywhere;
 }
 
@@ -287,7 +428,7 @@ main {
   padding-bottom: 90px;
   font-size: 9px;
   line-height: 1.8;
-  color: #677184;
+  color: var(--we-note);
 }
 
 /* ---------- responsive ---------- */
@@ -309,27 +450,29 @@ main {
   .we-col-title {
     display: none;
   }
+  .we-ref-spacer {
+    display: none;
+  }
   .we-soon {
     min-height: 260px;
   }
 }
 @media (max-width: 680px) {
-  .we-heading {
-    grid-template-columns: 1fr;
+  .we-title-row {
+    display: flex;
+    flex-direction: column-reverse; /* artwork above the title, at the right */
   }
   .we-art-wrap {
-    grid-column: 1;
-    grid-row: 1;
-    width: 160px;
-    height: 100px;
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: flex-end;
+    width: 130px;
+    height: 82px;
     margin: 6px 0 0;
   }
   .we-art {
-    transform: scale(0.32);
-  }
-  .we-heading-text {
-    grid-column: 1;
-    grid-row: 2;
+    transform: scale(0.26);
   }
   .we-heading .page-title {
     margin-top: 14px;

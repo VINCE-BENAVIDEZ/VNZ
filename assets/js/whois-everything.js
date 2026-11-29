@@ -438,6 +438,33 @@ async function fillWhois(domain, rdapPromise) {
     }
 }
 
+/* ---------- reference links (shown under each column title) ---------- */
+function setReference(id, url) {
+    const holder = document.getElementById(id);
+    holder.textContent = "";
+
+    if (!url) {
+        holder.textContent = EMPTY;
+        return;
+    }
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";                 // opens in a new tab
+    link.rel = "noopener noreferrer";
+    link.textContent = url.length > 30 ? `${url.slice(0, 30)}…` : url; // only the first 30 characters are shown
+    link.setAttribute("aria-label", `Open reference page in a new tab: ${url}`);
+    holder.appendChild(link);
+}
+
+function wanttopackReference(domain) {
+    return `https://wanttopack.com/cgi-bin/dip.zyx?domain=${encodeURIComponent(domain)}&nscr=N`;
+}
+
+function whoisReference(domain) {
+    return `https://www.whois.com/whois/${encodeURIComponent(domain)}`;
+}
+
 /* ---------- running a search ---------- */
 async function runSearch(mode) {
     const domain = normalizeDomain(domainInput.value);
@@ -448,6 +475,7 @@ async function runSearch(mode) {
     }
 
     domainInput.value = domain;
+    showPanel(mode === "whois" ? "whois" : "want");
     setBusy(true);
     showMessage("Searching domain information...", "loading");
 
@@ -456,6 +484,9 @@ async function runSearch(mode) {
 
     const useWant = mode !== "whois";
     const useWhois = mode !== "wanttopack";
+
+    setReference("wantRef", useWant ? wanttopackReference(domain) : "");
+    setReference("whoisRef", useWhois ? whoisReference(domain) : "");
 
     if (useWant) setLoading(wantBody, WANT_SCHEMA);
     if (useWhois) setLoading(whoisBody, WHOIS_SCHEMA);
@@ -483,6 +514,21 @@ async function runSearch(mode) {
     }
 }
 
+/* ---------- narrow screens: one card at a time (tabs) ---------- */
+const tabButtons = [...document.querySelectorAll(".we-tabs [data-panel]")];
+const panels = [...document.querySelectorAll(".we-col[data-panel]")];
+
+function showPanel(name) {
+    tabButtons.forEach(tab => {
+        const active = tab.dataset.panel === name;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+    });
+    panels.forEach(panel => panel.classList.toggle("is-active", panel.dataset.panel === name));
+}
+
+tabButtons.forEach(tab => tab.addEventListener("click", () => showPanel(tab.dataset.panel)));
+
 lookupForm.addEventListener("submit", event => {
     event.preventDefault();
     runSearch("everything");
@@ -498,6 +544,35 @@ actionButtons.forEach(button => {
 
 buildColumn(wantBody, WANT_SCHEMA);
 buildColumn(whoisBody, WHOIS_SCHEMA);
+
+/* ---------- theme switch: the V.R.U.A artwork toggles dark / light mode ---------- */
+const themeSwitch = document.getElementById("themeSwitch");
+const themeColorMeta = document.getElementById("themeColorMeta");
+const rootElement = document.documentElement;
+
+function applyTheme(theme) {
+    const isLight = theme === "light";
+
+    if (isLight) rootElement.setAttribute("data-theme", "light");
+    else rootElement.removeAttribute("data-theme");
+
+    themeSwitch.setAttribute("aria-checked", String(isLight));
+    themeSwitch.setAttribute("aria-label", "Light mode");
+    themeSwitch.title = isLight ? "Switch to dark mode" : "Switch to light mode";
+    if (themeColorMeta) themeColorMeta.setAttribute("content", isLight ? "#f1f3fa" : "#080a0f");
+}
+
+applyTheme(rootElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+
+themeSwitch.addEventListener("click", () => {
+    const next = rootElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+
+    rootElement.classList.add("theme-fade");
+    applyTheme(next);
+    window.setTimeout(() => rootElement.classList.remove("theme-fade"), 450);
+
+    try { localStorage.setItem("theme", next); } catch (error) { /* saving is optional */ }
+});
 
 /* ---------- shared site behavior (same as the rest of the site) ---------- */
 const menuToggle = document.querySelector("#menuToggle");

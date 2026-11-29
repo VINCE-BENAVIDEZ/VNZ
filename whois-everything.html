@@ -3,9 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080a0f" />
+  <meta name="theme-color" content="#080a0f" id="themeColorMeta" />
   <meta name="description" content="DNS records and WHOIS registration details for any domain, in one search." />
   <title>WHOIS EVERYTHING · V.BENAVIDEZ</title>
+  <script>
+    /* apply the saved theme before the page paints (avoids a dark flash) */
+    try { if (localStorage.getItem("theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,17 +38,19 @@
   <main>
     <section class="page-hero section-shell">
       <div class="we-heading reveal">
-        <div class="we-art-wrap" aria-hidden="true">
-          <div class="hero-art we-art">
-            <div class="orb orb-one"></div>
-            <div class="orbit orbit-a"></div>
-            <div class="orbit orbit-b"></div>
-            <div class="core"><span>V.R.U.A<span class="core-dot">.</span></span><small class="subtitle">ARTIFICIAL CREATIVE<br>INTELLIGENCE</small></div>
-          </div>
-        </div>
         <div class="we-heading-text">
           <div class="section-kicker mono">TOOLS / WHOIS EVERYTHING</div>
-          <h1 class="page-title">WHOIS EVERYTHING!!</h1>
+          <div class="we-title-row">
+            <h1 class="page-title">WHOIS EVERYTHING!!</h1>
+            <button class="we-art-wrap" id="themeSwitch" type="button" role="switch" aria-checked="false" aria-label="Light mode" title="Switch to light mode">
+              <div class="hero-art we-art" aria-hidden="true">
+                <div class="orb orb-one"></div>
+                <div class="orbit orbit-a"></div>
+                <div class="orbit orbit-b"></div>
+                <div class="core"><span>V.R.U.A<span class="core-dot">.</span></span><small class="subtitle">ARTIFICIAL CREATIVE<br>INTELLIGENCE</small></div>
+              </div>
+            </button>
+          </div>
           <p>Search a domain once and see its DNS records and its WHOIS registration details.</p>
         </div>
       </div>
@@ -73,16 +79,19 @@
       <div class="we-grid">
         <section class="we-col is-active reveal" data-panel="want" aria-labelledby="wantTitle">
           <h2 class="we-col-title mono" id="wantTitle">WANTTOPACK RESULTS</h2>
+          <p class="we-ref mono">Reference: <span id="wantRef">—</span></p>
           <div class="we-card" id="wantBody"></div>
         </section>
 
         <section class="we-col reveal" data-panel="whois" aria-labelledby="whoisTitle">
           <h2 class="we-col-title mono" id="whoisTitle">WHOIS RESULTS</h2>
+          <p class="we-ref mono">Reference: <span id="whoisRef">—</span></p>
           <div class="we-card" id="whoisBody"></div>
         </section>
 
         <section class="we-col reveal" data-panel="soon" aria-labelledby="soonTitle">
           <h2 class="we-col-title mono" id="soonTitle">COMING SOON..</h2>
+          <p class="we-ref we-ref-spacer mono" aria-hidden="true">Reference:</p>
           <div class="we-card we-soon"><span class="mono">COMING SOON..</span></div>
         </section>
       </div>
