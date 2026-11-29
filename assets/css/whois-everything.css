@@ -30,11 +30,6 @@ main {
   grid-row: 1;
   text-align: center;
 }
-.we-heading .vrua-badge {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-}
 .we-heading .page-title {
   margin-top: 22px;
 }
@@ -88,49 +83,32 @@ main {
   box-shadow: 0 0 0 3px rgba(139, 156, 255, 0.14);
 }
 
-/* V.R.U.A text with the Sapsappy logo spinning around it */
-.vrua-badge {
+/* V.R.U.A + Sapsappy: the same artwork as the home page hero, scaled down.
+   (the orbits and the swimming fish are driven by animation.js, like on index.html) */
+.we-art-wrap {
   position: relative;
-  flex: none;
-  width: 104px;
-  height: 104px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(139, 156, 255, 0.45);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #232d52 0%, #121830 55%, #0a0d14 100%);
-  box-shadow: 0 0 30px rgba(116, 132, 255, 0.14);
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  width: 220px;
+  height: 140px;
+  margin-right: 34px; /* keeps the wide orbit inside the screen edge */
 }
-.vrua-text {
-  font: 700 17px var(--sans);
-  letter-spacing: -0.06em;
-  color: #e7ecff;
-}
-.vrua-orbit {
+.we-art {
   position: absolute;
-  inset: 0;
-  animation: vrua-spin 9s linear infinite;
-}
-.vrua-orbit img {
-  position: absolute;
-  top: -16px;
+  top: 50%;
   left: 50%;
-  width: 40px;
-  height: auto;
-  margin-left: -20px;
-  animation: vrua-spin 9s linear infinite reverse; /* keeps the logo upright while it travels */
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  right: auto;
+  width: 490px;
+  height: 300px;
+  margin: -150px 0 0 -245px;
+  transform: scale(0.45);
+  transform-origin: center;
+  pointer-events: none;
 }
-@keyframes vrua-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vrua-orbit,
-  .vrua-orbit img {
-    animation: none;
-  }
+/* the fish is drawn at its normal size inside the scaled artwork; keep it from catching clicks */
+.we-art .orbit-fish {
+  pointer-events: none;
 }
 
 /* ---------- three action buttons ---------- */
@@ -170,6 +148,21 @@ main {
   background: rgba(139, 156, 255, 0.07);
   border-color: rgba(139, 156, 255, 0.35);
   color: #b8c4ff;
+}
+
+/* ---------- tabs (only used on narrower screens, where one card is shown at a time) ---------- */
+.we-tabs {
+  display: none;
+  justify-content: center;
+  gap: 8px;
+  margin: 28px 0 0;
+}
+.we-tabs .filter-btn {
+  flex: 1 1 0;
+  max-width: 240px;
+  padding: 14px 12px;
+  font-size: 11px;
+  text-align: center;
 }
 
 /* ---------- result columns ---------- */
@@ -299,21 +292,40 @@ main {
 
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
+  .we-tabs {
+    display: flex;
+  }
   .we-grid {
     grid-template-columns: 1fr;
+    margin-top: 18px;
+  }
+  /* one card at a time */
+  .we-col {
+    display: none;
+  }
+  .we-col.is-active {
+    display: flex;
+  }
+  .we-col-title {
+    display: none;
   }
   .we-soon {
-    min-height: 160px;
+    min-height: 260px;
   }
 }
 @media (max-width: 680px) {
   .we-heading {
     grid-template-columns: 1fr;
   }
-  .we-heading .vrua-badge {
+  .we-art-wrap {
     grid-column: 1;
     grid-row: 1;
-    margin: 14px 8px 0 0;
+    width: 160px;
+    height: 100px;
+    margin: 6px 0 0;
+  }
+  .we-art {
+    transform: scale(0.32);
   }
   .we-heading-text {
     grid-column: 1;
@@ -329,6 +341,10 @@ main {
     padding: 15px 14px;
     font-size: 12px;
   }
+  .we-tabs .filter-btn {
+    padding: 12px 6px;
+    font-size: 10px;
+  }
   .we-actions {
     gap: 8px;
     flex-wrap: wrap;
@@ -340,18 +356,6 @@ main {
     min-width: 0;
     padding: 16px 18px;
     font-size: 12px;
-  }
-  .vrua-badge {
-    width: 64px;
-    height: 64px;
-  }
-  .vrua-text {
-    font-size: 10px;
-  }
-  .vrua-orbit img {
-    top: -9px;
-    width: 24px;
-    margin-left: -12px;
   }
   .we-card {
     padding: 16px 16px 8px;

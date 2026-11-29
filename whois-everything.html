@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080a0f" />
+  <meta name="description" content="DNS records and WHOIS registration details for any domain, in one search." />
+  <title>WHOIS EVERYTHING · V.BENAVIDEZ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/brand-fit.css" />
+  <link rel="stylesheet" href="assets/css/projects.css" />
+  <link rel="stylesheet" href="assets/css/whois-everything.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <!-- HEADER (same as the rest of the site) -->
+  <header class="site-header">
+    <a class="brand" href="index.html#home" aria-label="Vince Benavidez home"><span class="brand-mark">  VINCE  </span><span> BENAVIDEZ</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><i data-lucide="menu"></i></button>
+    <nav class="nav" id="mainNav" aria-label="Main navigation">
+      <a href="index.html#home" class="nav-link">Home</a>
+      <a href="index.html#about" class="nav-link">About</a>
+      <a href="projects.html" class="nav-link">Projects</a>
+      <a href="index.html#hobbies" class="nav-link">Hobbies</a>
+      <a href="index.html#contact" class="nav-link nav-contact">Let's talk <i data-lucide="arrow-up-right"></i></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero section-shell">
+      <div class="we-heading reveal">
+        <div class="we-art-wrap" aria-hidden="true">
+          <div class="hero-art we-art">
+            <div class="orb orb-one"></div>
+            <div class="orbit orbit-a"></div>
+            <div class="orbit orbit-b"></div>
+            <div class="core"><span>V.R.U.A<span class="core-dot">.</span></span><small class="subtitle">ARTIFICIAL CREATIVE<br>INTELLIGENCE</small></div>
+          </div>
+        </div>
+        <div class="we-heading-text">
+          <div class="section-kicker mono">TOOLS / WHOIS EVERYTHING</div>
+          <h1 class="page-title">WHOIS EVERYTHING!!</h1>
+          <p>Search a domain once and see its DNS records and its WHOIS registration details.</p>
+        </div>
+      </div>
+
+      <form id="lookupForm" class="we-form reveal" autocomplete="off">
+        <div class="we-search">
+          <label class="tool-label mono" for="domainInput">DOMAIN SEARCH</label>
+          <input type="text" id="domainInput" placeholder="Enter a domain (example.com)" autocomplete="off" required>
+        </div>
+
+        <div class="filters we-actions" role="group" aria-label="Choose what to search">
+          <button class="filter-btn" type="button" data-mode="wanttopack">wanttopack</button>
+          <button class="filter-btn active" type="submit" data-mode="everything">search everything</button>
+          <button class="filter-btn" type="button" data-mode="whois">whois</button>
+        </div>
+      </form>
+
+      <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+
+      <div class="filters we-tabs" role="tablist" aria-label="Choose which card to show">
+        <button class="filter-btn active" type="button" role="tab" aria-selected="true" data-panel="want">wanttopack</button>
+        <button class="filter-btn" type="button" role="tab" aria-selected="false" data-panel="whois">whois</button>
+        <button class="filter-btn" type="button" role="tab" aria-selected="false" data-panel="soon">coming soon</button>
+      </div>
+
+      <div class="we-grid">
+        <section class="we-col is-active reveal" data-panel="want" aria-labelledby="wantTitle">
+          <h2 class="we-col-title mono" id="wantTitle">WANTTOPACK RESULTS</h2>
+          <div class="we-card" id="wantBody"></div>
+        </section>
+
+        <section class="we-col reveal" data-panel="whois" aria-labelledby="whoisTitle">
+          <h2 class="we-col-title mono" id="whoisTitle">WHOIS RESULTS</h2>
+          <div class="we-card" id="whoisBody"></div>
+        </section>
+
+        <section class="we-col reveal" data-panel="soon" aria-labelledby="soonTitle">
+          <h2 class="we-col-title mono" id="soonTitle">COMING SOON..</h2>
+          <div class="we-card we-soon"><span class="mono">COMING SOON..</span></div>
+        </section>
+      </div>
+
+      <p class="we-note mono">DNS records come from public DNS services. Registration details come from public RDAP records. Some details may be hidden by the registrar for privacy.</p>
+    </section>
+  </main>
+
+  <!-- FOOTER (same as the rest of the site) -->
+  <footer class="site-footer section-shell">
+    <a class="brand" href="index.html#home"><span class="brand-mark">VINCE</span><span> BENAVIDEZ</span></a>
+    <span class="mono footer-note">DESIGNED TO EVOLVE · © <span id="year"></span></span>
+    <div class="social-links"><a href="https://github.com/" target="_blank" rel="noreferrer" aria-label="GitHub"><i data-lucide="github"></i></a><a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><i data-lucide="linkedin"></i></a><a href="mailto:hello@example.com" aria-label="Email"><i data-lucide="mail"></i></a></div>
+  </footer>
+
+  <script src="assets/js/whois-everything.js"></script>
+  <script src="assets/js/animation.js"></script>
+</body>
+</html>
