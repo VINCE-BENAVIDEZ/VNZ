@@ -1,0 +1,368 @@
+/* =========================================================
+   WHOIS EVERYTHING PAGE — styles (portfolio theme)
+   Uses the same tokens (colors, fonts, spacing) as styles.css.
+   Loaded after styles.css, brand-fit.css and projects.css.
+   ========================================================= */
+
+/* use the full screen width on this page (header, content and footer all follow) */
+:root {
+  --max: 1800px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* the spinning logo can briefly poke past the screen edge on phones; never let it scroll the page sideways */
+main {
+  overflow-x: clip;
+}
+
+/* ---------- heading: centered text, V.R.U.A badge at the top right ---------- */
+.we-heading {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 760px) 1fr;
+  align-items: start;
+  margin-top: 8px;
+}
+.we-heading-text {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: center;
+}
+.we-heading .vrua-badge {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+.we-heading .page-title {
+  margin-top: 22px;
+}
+.we-heading .section-kicker {
+  display: block;
+  text-align: center;
+}
+.we-heading-text p {
+  margin: 16px auto 0;
+  max-width: 560px;
+  color: #8f98aa;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ---------- search bar + buttons, centered ---------- */
+.we-form {
+  max-width: 980px;
+  margin: 34px auto 0;
+}
+.we-search {
+  width: 100%;
+}
+.tool-label {
+  display: block;
+  text-align: center;
+  font-size: 9px;
+  color: #9ca9c5;
+  margin-bottom: 10px;
+}
+.tool-label::after {
+  content: ":";
+}
+.we-search input {
+  width: 100%;
+  padding: 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  outline: none;
+  background: #0d111a;
+  color: var(--text);
+  font: 500 14px var(--mono);
+  letter-spacing: 0.04em;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.we-search input::placeholder {
+  color: #596273;
+}
+.we-search input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(139, 156, 255, 0.14);
+}
+
+/* V.R.U.A text with the Sapsappy logo spinning around it */
+.vrua-badge {
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(139, 156, 255, 0.45);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #232d52 0%, #121830 55%, #0a0d14 100%);
+  box-shadow: 0 0 30px rgba(116, 132, 255, 0.14);
+}
+.vrua-text {
+  font: 700 17px var(--sans);
+  letter-spacing: -0.06em;
+  color: #e7ecff;
+}
+.vrua-orbit {
+  position: absolute;
+  inset: 0;
+  animation: vrua-spin 9s linear infinite;
+}
+.vrua-orbit img {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  width: 40px;
+  height: auto;
+  margin-left: -20px;
+  animation: vrua-spin 9s linear infinite reverse; /* keeps the logo upright while it travels */
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+@keyframes vrua-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vrua-orbit,
+  .vrua-orbit img {
+    animation: none;
+  }
+}
+
+/* ---------- three action buttons ---------- */
+.we-actions {
+  justify-content: center;
+  gap: 14px;
+  margin: 22px 0 0;
+}
+.we-actions .filter-btn {
+  min-width: 210px;
+  padding: 20px 34px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+.we-actions .filter-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- message ---------- */
+.message {
+  max-width: 980px;
+  margin: 18px auto 0;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 11px/1.6 var(--mono);
+  letter-spacing: 0.04em;
+}
+.message.error {
+  background: rgba(255, 107, 107, 0.07);
+  border-color: rgba(255, 107, 107, 0.35);
+  color: #ff9d9d;
+}
+.message.loading {
+  background: rgba(139, 156, 255, 0.07);
+  border-color: rgba(139, 156, 255, 0.35);
+  color: #b8c4ff;
+}
+
+/* ---------- result columns ---------- */
+.we-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 22px;
+  margin-top: 36px;
+  align-items: stretch;
+}
+.we-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.we-col-title {
+  margin: 0 0 12px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: #b8c4ff;
+}
+.we-card {
+  flex: 1;
+  padding: 22px 22px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(130, 148, 255, 0.05), rgba(130, 148, 255, 0.01) 60%), var(--panel);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+}
+.we-soon {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  border-style: dashed;
+  text-align: center;
+}
+.we-soon span {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #677184;
+}
+
+/* label : value rows */
+.info-row,
+.info-group {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.info-row:last-child,
+.info-group:last-child {
+  border-bottom: 0;
+}
+.info-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8d98ad;
+}
+.info-value {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #dfe5ff;
+  overflow-wrap: anywhere;
+}
+.info-heading {
+  margin: 14px 0 2px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(181, 195, 255, 0.28);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b8c4ff;
+}
+
+/* lists (name servers, records) */
+.info-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: item;
+}
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.info-list.numbered .info-item {
+  position: relative;
+  padding-left: 24px;
+  counter-increment: item;
+}
+.info-list.numbered .info-item::before {
+  content: counter(item) ".";
+  position: absolute;
+  left: 0;
+  font: 11px var(--mono);
+  color: #677184;
+}
+.item-main {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #dfe5ff;
+  overflow-wrap: anywhere;
+}
+.item-line {
+  font: 11px/1.6 var(--mono);
+  color: #8d98ad;
+  overflow-wrap: anywhere;
+}
+
+.we-note {
+  max-width: 860px;
+  margin: 30px 0 0;
+  padding-bottom: 90px;
+  font-size: 9px;
+  line-height: 1.8;
+  color: #677184;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1000px) {
+  .we-grid {
+    grid-template-columns: 1fr;
+  }
+  .we-soon {
+    min-height: 160px;
+  }
+}
+@media (max-width: 680px) {
+  .we-heading {
+    grid-template-columns: 1fr;
+  }
+  .we-heading .vrua-badge {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 14px 8px 0 0;
+  }
+  .we-heading-text {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .we-heading .page-title {
+    margin-top: 14px;
+  }
+  .we-heading-text p {
+    font-size: 12px;
+  }
+  .we-search input {
+    padding: 15px 14px;
+    font-size: 12px;
+  }
+  .we-actions {
+    gap: 8px;
+    flex-wrap: wrap;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .we-actions .filter-btn {
+    flex: 1 1 100%;
+    min-width: 0;
+    padding: 16px 18px;
+    font-size: 12px;
+  }
+  .vrua-badge {
+    width: 64px;
+    height: 64px;
+  }
+  .vrua-text {
+    font-size: 10px;
+  }
+  .vrua-orbit img {
+    top: -9px;
+    width: 24px;
+    margin-left: -12px;
+  }
+  .we-card {
+    padding: 16px 16px 8px;
+  }
+  .info-value {
+    font-size: 12px;
+  }
+  .item-main {
+    font-size: 11px;
+  }
+  .item-line {
+    font-size: 10px;
+  }
+}

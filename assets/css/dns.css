@@ -1,0 +1,267 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+    color: #202938;
+    min-height: 100vh;
+    padding: 50px 20px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    color: #17243a;
+}
+
+.header p {
+    color: #778195;
+    font-size: 14px;
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #dce2eb;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    background: #fff;
+}
+
+.search-form input:focus {
+    border-color: #3478f6;
+    box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.1);
+}
+
+.search-form button {
+    padding: 0 25px;
+    background: #2869e8;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    min-width: 110px;
+}
+
+.search-form button:hover {
+    background: #1d58c8;
+}
+
+.search-form button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.results {
+    background: #fff;
+    border: 1px solid #e5e9f0;
+    border-radius: 12px;
+    padding: 25px;
+    margin-top: 25px;
+    box-shadow: 0 5px 20px rgba(25, 45, 80, 0.04);
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid #edf0f5;
+    padding-bottom: 20px;
+}
+
+.eyebrow {
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #8a95a7;
+}
+
+.result-header h2 {
+    font-size: 22px;
+    margin-top: 7px;
+    overflow-wrap: anywhere;
+}
+
+.copy-btn {
+    background: #f0f4fb;
+    border: 1px solid #e0e6f0;
+    color: #43516a;
+    border-radius: 6px;
+    padding: 9px 13px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover {
+    background: #e5edfa;
+}
+
+.query-time {
+    font-size: 11px;
+    color: #929bad;
+    margin-top: 12px;
+}
+
+.records-container {
+    margin-top: 25px;
+}
+
+.result-section {
+    margin-bottom: 25px;
+}
+
+.result-section h3 {
+    font-size: 14px;
+    color: #28364b;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.result-section h3 span {
+    font-size: 10px;
+    font-weight: normal;
+    color: #8792a5;
+    background: #f1f4f8;
+    padding: 4px 7px;
+    border-radius: 4px;
+}
+
+.record-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.record-item {
+    background: #f8f9fc;
+    border: 1px solid #edf0f5;
+    border-radius: 7px;
+    padding: 12px 14px;
+    overflow-wrap: anywhere;
+}
+
+.record-value {
+    color: #26364d;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.record-detail {
+    color: #7a8598;
+    font-size: 12px;
+    margin-top: 7px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.empty-record {
+    color: #a0a9b8;
+    font-size: 12px;
+    padding: 12px 0;
+}
+
+.disclaimer {
+    border-top: 1px solid #edf0f5;
+    padding-top: 18px;
+    margin-top: 10px;
+    font-size: 11px;
+    color: #929bad;
+    line-height: 1.6;
+}
+
+.error-box {
+    background: #fff0f0;
+    border: 1px solid #ffd4d4;
+    color: #c43e3e;
+    padding: 13px 15px;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.spinner {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-left: 5px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+footer {
+    text-align: center;
+    margin-top: 35px;
+    font-size: 11px;
+    color: #a0a9b8;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 30px 14px;
+    }
+
+    .header h1 {
+        font-size: 26px;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form button {
+        padding: 14px;
+    }
+
+    .results {
+        padding: 18px;
+    }
+
+    .result-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

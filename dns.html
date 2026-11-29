@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain Lookup Tool</title>
+    <link rel="stylesheet" href="assets/css/dns.css">
+</head>
+<body>
+
+    <main class="container">
+        <header class="header">
+            <h1>Domain Lookup</h1>
+            <p>Get DNS information and domain records instantly.</p>
+        </header>
+
+        <form id="lookupForm" class="search-form">
+            <input
+                type="text"
+                id="domainInput"
+                placeholder="Enter a domain (example.com)"
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit" id="lookupBtn">
+                <span id="buttonText">Lookup</span>
+                <span id="spinner" class="spinner hidden"></span>
+            </button>
+        </form>
+
+        <div id="errorBox" class="error-box hidden"></div>
+
+        <section id="results" class="results hidden">
+
+            <div class="result-header">
+                <div>
+                    <span class="eyebrow">DOMAIN INFORMATION</span>
+                    <h2 id="resultDomain"></h2>
+                </div>
+
+                <button id="copyBtn" class="copy-btn" type="button">
+                    Copy Results
+                </button>
+            </div>
+
+            <p class="query-time" id="queryTime"></p>
+
+            <div class="records-container">
+
+                <section class="result-section">
+                    <h3>Name Servers</h3>
+                    <div id="nameservers" class="record-list"></div>
+                </section>
+
+                <section class="result-section">
+                    <h3>A Records <span>IPv4</span></h3>
+                    <div id="aRecords" class="record-list"></div>
+                </section>
+
+                <section class="result-section">
+                    <h3>AAAA Records <span>IPv6</span></h3>
+                    <div id="aaaaRecords" class="record-list"></div>
+                </section>
+
+                <section class="result-section">
+                    <h3>MX Records <span>Mail Servers</span></h3>
+                    <div id="mxRecords" class="record-list"></div>
+                </section>
+
+                <section class="result-section">
+                    <h3>TXT Records</h3>
+                    <div id="txtRecords" class="record-list"></div>
+                </section>
+
+            </div>
+
+            <p class="disclaimer">
+                DNS information is retrieved from public DNS services.
+                Results may vary depending on DNS propagation and availability.
+            </p>
+
+        </section>
+
+        <footer>
+            <p>Simple Domain Lookup Tool</p>
+        </footer>
+    </main>
+
+    <script src="assets/js/dns.js"></script>
+</body>
+</html>
