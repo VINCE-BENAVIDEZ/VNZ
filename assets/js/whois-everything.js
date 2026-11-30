@@ -45,33 +45,44 @@ const EMPTY = "—";
 const WANT_SCHEMA = [
     { type: "row", key: "domain", label: "Domain Name" },
     { type: "row", key: "registrar", label: "Registrar" },
-    { type: "row", key: "reseller", label: "Reseller" },
-    { type: "row", key: "status", label: "Domain Status" },
     { type: "row", key: "created", label: "Creation Date" },
     { type: "row", key: "registryExpiry", label: "Registry Expiry Date" },
+    { type: "row", key: "status", label: "Domain Status" },
+    { type: "row", key: "reseller", label: "Reseller" },
     { type: "row", key: "registrarExpiry", label: "Registrar Expiry Date" },
     { type: "list", key: "ns", label: "Name Servers", numbered: true, slots: 4 },
     { type: "list", key: "a", label: "A Record" },
-    { type: "list", key: "aaaa", label: "AAAA Record" },
     { type: "list", key: "mx", label: "MX Record" },
+    { type: "list", key: "aaaa", label: "AAAA Record" },
     { type: "list", key: "txt", label: "TXT Records" }
 ];
 
 const WHOIS_SCHEMA = [
     { type: "row", key: "domain", label: "Domain" },
+    { type: "row", key: "registrar", label: "Registrar" },
     { type: "row", key: "registeredOn", label: "Registered On" },
     { type: "row", key: "expiresOn", label: "Expires On" },
-    { type: "row", key: "updatedOn", label: "Updated On" },
     { type: "row", key: "status", label: "Status" },
+    { type: "row", key: "updatedOn", label: "Updated On" },
     { type: "list", key: "ns", label: "Name Servers", numbered: true, slots: 4 },
     { type: "heading", label: "Registrar Information" },
-    { type: "row", key: "registrar", label: "Registrar" },
     { type: "row", key: "iana", label: "IANA ID" },
     { type: "row", key: "abuseEmail", label: "Abuse Email" },
     { type: "row", key: "abusePhone", label: "Abuse Phone" },
     { type: "heading", label: "Registrant Contact" },
     { type: "row", key: "country", label: "Country" },
     { type: "row", key: "email", label: "Email" }
+];
+
+/* fields that mean the same thing in both columns: [wanttopack key, whois key].
+   They are lined up side by side so the two cards can be compared row by row. */
+const MATCHING_FIELDS = [
+    ["domain", "domain"],
+    ["registrar", "registrar"],
+    ["created", "registeredOn"],
+    ["registryExpiry", "expiresOn"],
+    ["status", "status"],
+    ["ns", "ns"]
 ];
 
 /* ---------- drawing the columns ---------- */
@@ -555,6 +566,99 @@ function whoisReference(domain) {
     return `https://www.whois.com/whois/${encodeURIComponent(domain)}`;
 }
 
+/* ---------- line up matching fields of the wanttopack and whois cards ---------- */
+function fieldBlock(container, key) {
+    const node = container.querySelector(`[data-key="${key}"]`) || container.querySelector(`[data-list="${key}"]`);
+    return node ? node.parentElement : null;
+}
+
+function alignMatchingFields() {
+    // reset the spacing added by the last run
+    [wantBody, whoisBody].forEach(body => {
+        [...body.children].forEach(child => {
+            child.style.marginTop = "";
+            child.style.minHeight = "";
+        });
+    });
+
+    // only when both cards are on screen (on narrow screens one card is shown at a time)
+    if (!wantBody.offsetParent || !whoisBody.offsetParent) return;
+
+    MATCHING_FIELDS.forEach(([wantKey, whoisKey]) => {
+        const a = fieldBlock(wantBody, wantKey);
+        const b = fieldBlock(whoisBody, whoisKey);
+        if (!a || !b) return;
+
+        // same top: push the higher one down (together with the fields sharing its row)
+        const topA = a.getBoundingClientRect().top;
+        const topB = b.getBoundingClientRect().top;
+        const gap = Math.abs(topA - topB);
+
+        if (gap > 0.5) {
+            const lower = topA < topB ? a : b;
+            const body = lower.parentElement;
+            const lowerTop = lower.getBoundingClientRect().top;
+            [...body.children]
+                .filter(child => Math.abs(child.getBoundingClientRect().top - lowerTop) < 1)
+                .forEach(child => { child.style.marginTop = `${gap}px`; });
+        }
+
+        // same height: stretch the shorter one, so the lines under them match too
+        const heightA = a.getBoundingClientRect().height;
+        const heightB = b.getBoundingClientRect().height;
+        if (Math.abs(heightA - heightB) > 0.5) {
+            const shorter = heightA < heightB ? a : b;
+            shorter.style.boxSizing = "border-box";
+            shorter.style.minHeight = `${Math.max(heightA, heightB)}px`;
+        }
+    });
+}
+
+let alignQueued = false;
+function queueAlign() {
+    if (alignQueued) return;
+    alignQueued = true;
+    requestAnimationFrame(() => {
+        alignQueued = false;
+        alignMatchingFields();
+    });
+}
+
+new MutationObserver(queueAlign).observe(wantBody, { childList: true, subtree: true, characterData: true });
+new MutationObserver(queueAlign).observe(whoisBody, { childList: true, subtree: true, characterData: true });
+if (window.ResizeObserver) new ResizeObserver(queueAlign).observe(document.querySelector(".we-grid"));
+window.addEventListener("resize", queueAlign);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueAlign);
+
+/* ---------- scroll down so the results start at the top of the screen ---------- */
+function scrollToResults() {
+    const tabs = document.querySelector(".we-tabs");
+    const grid = document.querySelector(".we-grid");
+    // on narrow screens the tabs sit right above the one visible card; otherwise the result columns start here
+    const target = tabs && getComputedStyle(tabs).display !== "none" ? tabs : grid;
+    if (!target) return;
+
+    // how far from the top of the screen the result titles stop (smaller number = scrolls further down)
+    const offset = 16;
+    const distance = () => target.getBoundingClientRect().top - offset;
+
+    const startDistance = distance();
+
+    // 1) smooth scroll (works whichever element the page scrolls with: window, html or body)
+    target.style.scrollMarginTop = `${offset}px`;
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    // 2) only if nothing moved at all (the site blocked the smooth scroll), jump there directly
+    window.setTimeout(() => {
+        if (Math.abs(distance()) < 8 || Math.abs(distance() - startDistance) > 2) return;
+        const top = distance();
+        window.scrollBy(0, top);
+        [document.scrollingElement, document.documentElement, document.body].forEach(node => {
+            if (node && Math.abs(distance()) >= 8) node.scrollTop += distance();
+        });
+    }, 700);
+}
+
 /* ---------- running a search ---------- */
 async function runSearch(mode) {
     const domain = normalizeDomain(domainInput.value);
@@ -580,6 +684,8 @@ async function runSearch(mode) {
 
     if (useWant) setLoading(wantBody, WANT_SCHEMA);
     if (useWhois) setLoading(whoisBody, WHOIS_SCHEMA);
+
+    scrollToResults();
 
     // One registration lookup is shared by both columns.
     const rdapPromise = fetchRDAP(domain);
@@ -615,6 +721,7 @@ function showPanel(name) {
         tab.setAttribute("aria-selected", String(active));
     });
     panels.forEach(panel => panel.classList.toggle("is-active", panel.dataset.panel === name));
+    queueAlign();
 }
 
 tabButtons.forEach(tab => tab.addEventListener("click", () => showPanel(tab.dataset.panel)));

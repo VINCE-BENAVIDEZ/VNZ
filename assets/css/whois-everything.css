@@ -309,6 +309,10 @@ main {
   line-height: 1.6;
   letter-spacing: 0.06em;
   color: var(--we-label);
+  /* always one line, so the cards start at the same height even when the screen is tight */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .we-ref a {
   color: var(--we-accent);
@@ -345,6 +349,124 @@ main {
   font-size: 11px;
   letter-spacing: 0.16em;
   color: var(--we-note);
+}
+
+/* wanttopack and whois cards: results laid out in 2 columns to save space */
+#wantBody,
+#whoisBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 22px;
+  align-content: start;
+}
+#wantBody > *,
+#whoisBody > * {
+  min-width: 0;
+}
+/* wanttopack: these two take the full width of the card */
+#wantBody .info-row:has([data-key="registrarExpiry"]),
+#wantBody .info-group:has([data-list="txt"]) {
+  grid-column: 1 / -1;
+}
+/* whois: name servers and the section headings take the full width of the card */
+#whoisBody .info-group:has([data-list="ns"]),
+#whoisBody .info-heading {
+  grid-column: 1 / -1;
+}
+/* whois: the 4 name servers sit in 2 columns */
+#whoisBody .info-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 22px;
+}
+/* whois: both items in the last row get the same (no) bottom line */
+#whoisBody .info-row:nth-last-child(-n+2) {
+  border-bottom: 0;
+}
+
+/* wanttopack: MX Record sits before AAAA Record (swapped), TXT Records stays last */
+#wantBody .info-group:has([data-list="aaaa"]) {
+  order: 1;
+}
+#wantBody .info-group:has([data-list="txt"]) {
+  order: 2;
+}
+
+/* text sizes follow the width of the card, so results are never cut when the screen is smaller.
+   two-column cards: up to 14px values / 12px small lines / 11px labels
+   one-column cards (narrow, see the @container rule below): up to 16px / 13px / 12px */
+.we-col {
+  container-type: inline-size;
+}
+#wantBody .item-main,
+#whoisBody .item-main,
+#wantBody .info-value,
+#whoisBody .info-value {
+  font-size: clamp(11px, 3.2cqw, 14px);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+#wantBody .item-line,
+#whoisBody .item-line {
+  font-size: clamp(10px, 2.8cqw, 12px);
+  line-height: 1.6;
+}
+#wantBody .info-label,
+#whoisBody .info-label {
+  font-size: clamp(9px, 2.6cqw, 11px);
+  letter-spacing: clamp(0.03em, 0.6cqw, 0.1em);
+}
+#wantBody .info-heading,
+#whoisBody .info-heading {
+  font-size: clamp(10px, 3cqw, 12px);
+}
+#wantBody .info-list.numbered .info-item::before,
+#whoisBody .info-list.numbered .info-item::before {
+  font-size: clamp(10px, 3cqw, 13px);
+}
+#wantBody .info-list.numbered .info-item,
+#whoisBody .info-list.numbered .info-item {
+  padding-left: clamp(20px, 5.5cqw, 28px);
+}
+
+/* narrow card: stack everything in one column instead of squeezing two columns (and use the room for bigger text) */
+@container (max-width: 480px) {
+  #wantBody,
+  #whoisBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #whoisBody .info-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #whoisBody .info-row:nth-last-child(-n+2) {
+    border-bottom: 1px solid var(--line);
+  }
+  #whoisBody .info-row:last-child {
+    border-bottom: 0;
+  }
+  #wantBody .item-main,
+  #whoisBody .item-main,
+  #wantBody .info-value,
+  #whoisBody .info-value {
+    font-size: clamp(12px, 4.8cqw, 16px);
+  }
+  #wantBody .item-line,
+  #whoisBody .item-line {
+    font-size: clamp(11px, 4cqw, 13px);
+  }
+  #wantBody .info-label,
+  #whoisBody .info-label {
+    font-size: clamp(10px, 3.5cqw, 12px);
+  }
+  #wantBody .info-heading,
+  #whoisBody .info-heading {
+    font-size: clamp(11px, 3.7cqw, 13px);
+  }
+  #wantBody .info-list.numbered .info-item::before,
+  #whoisBody .info-list.numbered .info-item::before {
+    font-size: clamp(11px, 3.7cqw, 14px);
+  }
 }
 
 /* label : value rows */
@@ -432,7 +554,25 @@ main {
 }
 
 /* ---------- responsive ---------- */
-@media (max-width: 1000px) {
+/* half-screen windows (about 680px to 1000px wide): keep all three cards side by side and give the results more room */
+@media (min-width: 681px) and (max-width: 1000px) {
+  .we-grid {
+    gap: 12px;
+  }
+  .we-card {
+    padding: 16px 14px 8px;
+  }
+  .info-value {
+    font-size: 12px;
+  }
+  .item-main {
+    font-size: 11px;
+  }
+  .item-line {
+    font-size: 10px;
+  }
+}
+@media (max-width: 680px) {
   .we-tabs {
     display: flex;
   }
