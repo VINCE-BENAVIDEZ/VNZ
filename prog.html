@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080a0f" />
+  <meta name="description" content="Check how a domain's DNS records look from different countries and public DNS resolvers." />
+  <title>DNS PROPAGATION · V.BENAVIDEZ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/prog.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html#home" aria-label="Back to the portfolio home page"><span class="brand-mark">VINCE</span><span class="brand-name">BENAVIDEZ</span></a>
+    <a class="back-link mono" href="index.html#projects">← BACK TO PROJECTS</a>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div class="kicker mono">TOOLS / DNS PROPAGATION</div>
+      <h1>DNS Propagation Checker</h1>
+      <p class="lead">See what a domain's DNS records look like from different countries and from public DNS resolvers, and find out whether a change has spread everywhere.</p>
+    </section>
+
+    <form id="checkForm" class="panel" autocomplete="off" novalidate>
+      <div class="form-row">
+        <div class="field grow">
+          <label class="mono" for="hostInput">DOMAIN OR HOSTNAME</label>
+          <input id="hostInput" type="text" inputmode="url" spellcheck="false" placeholder="example.com or https://www.example.com/page" required>
+        </div>
+        <div class="field type-field">
+          <label class="mono" for="typeSelect">RECORD TYPE</label>
+          <select id="typeSelect"></select>
+        </div>
+        <button id="checkBtn" class="primary-btn" type="submit"><span id="checkBtnText">Check propagation</span></button>
+      </div>
+
+      <div class="field">
+        <label class="mono" for="expectedInput">EXPECTED VALUE <span class="optional">(OPTIONAL)</span></label>
+        <input id="expectedInput" type="text" spellcheck="false" placeholder="e.g. the new IP address — locations that return it count as updated">
+      </div>
+
+      <fieldset class="field countries">
+        <legend class="mono">COUNTRIES</legend>
+        <div class="chip-tools">
+          <button type="button" class="link-btn mono" data-select="popular">POPULAR</button>
+          <button type="button" class="link-btn mono" data-select="all">ALL</button>
+          <button type="button" class="link-btn mono" data-select="none">NONE</button>
+          <span id="selectedCount" class="mono count-note"></span>
+        </div>
+        <div id="countryGrid" class="country-grid"></div>
+      </fieldset>
+
+      <details class="advanced">
+        <summary class="mono">ADVANCED OPTIONS</summary>
+        <div class="advanced-grid">
+          <div class="field">
+            <label class="mono" for="resolverSelect">RESOLVER USED BY EACH COUNTRY</label>
+            <select id="resolverSelect">
+              <option value="">Each country's own resolver (recommended)</option>
+              <option value="8.8.8.8">Google Public DNS (8.8.8.8)</option>
+              <option value="1.1.1.1">Cloudflare (1.1.1.1)</option>
+              <option value="9.9.9.9">Quad9 (9.9.9.9)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="mono" for="perCountry">PROBES PER COUNTRY</label>
+            <select id="perCountry">
+              <option value="1">1 (fastest, uses the fewest free tests)</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+          <div class="field wide">
+            <label class="mono" for="tokenInput">GLOBALPING API TOKEN <span class="optional">(OPTIONAL — HIGHER FREE LIMITS)</span></label>
+            <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a token from dash.globalping.io">
+            <p class="hint">Kept only in this browser (local storage) and sent only to api.globalping.io. Leave empty to use the free anonymous limit.</p>
+          </div>
+        </div>
+      </details>
+
+      <p id="formError" class="form-error hidden" role="alert"></p>
+    </form>
+
+    <section id="results" class="results hidden" aria-live="polite">
+      <div class="results-head">
+        <div>
+          <div class="kicker mono">RESULTS</div>
+          <h2 id="resultTitle"></h2>
+          <p id="resultSub" class="muted mono"></p>
+        </div>
+        <div class="result-actions">
+          <button id="recheckBtn" class="ghost-btn mono" type="button">RE-CHECK</button>
+          <button id="csvBtn" class="ghost-btn mono" type="button">EXPORT CSV</button>
+          <button id="jsonBtn" class="ghost-btn mono" type="button">EXPORT JSON</button>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdict">
+        <span class="verdict-dot" id="verdictDot"></span>
+        <div>
+          <strong id="verdictTitle"></strong>
+          <p id="verdictText"></p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-label mono">LOCATIONS CHECKED</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span class="stat-label mono">RESPONDED</span><strong id="statResponded">0</strong></div>
+        <div class="stat"><span class="stat-label mono" id="statMatchLabel">AGREEING</span><strong id="statMatch" class="good">0</strong></div>
+        <div class="stat"><span class="stat-label mono">PROPAGATION</span><strong id="statPercent">0%</strong>
+          <div class="bar"><div id="statBar" class="bar-fill"></div></div></div>
+      </div>
+
+      <div class="filters" id="filters" role="group" aria-label="Filter results">
+        <button class="filter-btn active mono" type="button" data-filter="all">ALL</button>
+        <button class="filter-btn mono" type="button" data-filter="match">MATCHING</button>
+        <button class="filter-btn mono" type="button" data-filter="diff">DIFFERENT</button>
+        <button class="filter-btn mono" type="button" data-filter="empty">NO RECORD</button>
+        <button class="filter-btn mono" type="button" data-filter="fail">ERRORS</button>
+      </div>
+
+      <h3 class="group-title mono">FROM DIFFERENT COUNTRIES <span id="probeNote" class="group-note"></span></h3>
+      <div id="probeGrid" class="result-grid"></div>
+
+      <h3 class="group-title mono">FROM PUBLIC DNS RESOLVERS <span class="group-note">(ANYCAST — ANSWERED BY THE SERVER NEAREST TO YOU)</span></h3>
+      <div id="resolverGrid" class="result-grid"></div>
+
+      <p id="limitNote" class="muted mono small"></p>
+    </section>
+
+    <section class="panel notes">
+      <h3 class="mono">HOW TO READ THESE RESULTS</h3>
+      <ul>
+        <li><strong>Countries</strong> are real probes (volunteer-hosted servers and home connections) in that country, powered by the free <a href="https://globalping.io" target="_blank" rel="noopener noreferrer">Globalping</a> network. Each one asks its own local DNS resolver, so you see what people there would get.</li>
+        <li><strong>Public resolvers</strong> (Google, Cloudflare, Quad9, AliDNS, DNS.SB) are queried straight from your browser. They are anycast services, so they answer from the data centre closest to <em>you</em>, not from a specific country.</li>
+        <li>Resolvers remember answers until the record's <strong>TTL</strong> runs out, so an old value can stay visible for a while after a change. That is normal propagation.</li>
+        <li>Websites that use a CDN or geo-routing (like Cloudflare, Netflix or Amazon) <strong>return different addresses by design</strong>, so "different" results there are not a problem.</li>
+        <li>An "error" means that location did not answer in time. It does not mean your DNS is broken. Try re-checking.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer mono">
+    <span>DESIGNED TO EVOLVE · © <span id="year"></span></span>
+    <span>DNS DATA: GLOBALPING + PUBLIC DOH RESOLVERS</span>
+  </footer>
+
+  <script src="assets/js/prog.js"></script>
+</body>
+</html>

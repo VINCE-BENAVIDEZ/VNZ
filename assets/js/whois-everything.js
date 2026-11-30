@@ -12,6 +12,23 @@ const DNS_PROVIDERS = [
 const DNS_TYPES = { A: 1, NS: 2, MX: 15, TXT: 16, AAAA: 28 };
 
 const RDAP_DOMAIN_API = "https://rdap.org/domain/";
+
+// rdap.org only knows the registration servers that are listed with IANA, and a few endings (like .io)
+// are missing from that list even though their registry runs a working RDAP server.
+// For those endings we ask the registry's server directly.
+const DIRECT_RDAP_SERVERS = {
+    io: "https://rdap.identitydigital.services/rdap/domain/",
+    ac: "https://rdap.identitydigital.services/rdap/domain/",
+    ag: "https://rdap.identitydigital.services/rdap/domain/",
+    bz: "https://rdap.identitydigital.services/rdap/domain/",
+    gi: "https://rdap.identitydigital.services/rdap/domain/",
+    lc: "https://rdap.identitydigital.services/rdap/domain/",
+    me: "https://rdap.identitydigital.services/rdap/domain/",
+    mn: "https://rdap.identitydigital.services/rdap/domain/",
+    sc: "https://rdap.identitydigital.services/rdap/domain/",
+    sh: "https://rdap.identitydigital.services/rdap/domain/",
+    vc: "https://rdap.identitydigital.services/rdap/domain/"
+};
 const RDAP_IP_API = "https://rdap.org/ip/";
 
 const lookupForm = document.getElementById("lookupForm");
@@ -142,21 +159,75 @@ function setBusy(isBusy) {
 }
 
 /* ---------- domain checks ---------- */
+// Common two-part endings (like .co.uk or .com.ph), where the registered name is one label further left.
+const MULTI_PART_SUFFIXES = new Set([
+    "co.uk", "org.uk", "me.uk", "ltd.uk", "plc.uk", "net.uk", "ac.uk", "gov.uk", "sch.uk",
+    "com.au", "net.au", "org.au", "edu.au", "gov.au", "asn.au", "id.au",
+    "co.nz", "net.nz", "org.nz", "govt.nz", "ac.nz", "school.nz",
+    "co.jp", "ne.jp", "or.jp", "ac.jp", "go.jp", "ad.jp",
+    "co.in", "net.in", "org.in", "ac.in", "gov.in", "firm.in", "gen.in", "ind.in", "res.in", "edu.in",
+    "com.ph", "net.ph", "org.ph", "gov.ph", "edu.ph", "ngo.ph", "mil.ph", "i.ph",
+    "com.sg", "net.sg", "org.sg", "gov.sg", "edu.sg", "per.sg",
+    "com.my", "net.my", "org.my", "gov.my", "edu.my", "my.id",
+    "com.hk", "net.hk", "org.hk", "gov.hk", "edu.hk", "idv.hk",
+    "com.cn", "net.cn", "org.cn", "gov.cn", "edu.cn", "ac.cn",
+    "com.tw", "net.tw", "org.tw", "gov.tw", "edu.tw", "idv.tw",
+    "co.kr", "or.kr", "ne.kr", "go.kr", "ac.kr", "re.kr",
+    "co.id", "or.id", "go.id", "ac.id", "web.id", "sch.id",
+    "co.th", "or.th", "go.th", "ac.th", "in.th", "net.th",
+    "com.vn", "net.vn", "org.vn", "gov.vn", "edu.vn",
+    "com.pk", "net.pk", "org.pk", "gov.pk", "edu.pk",
+    "com.bd", "net.bd", "org.bd", "gov.bd", "edu.bd",
+    "com.br", "net.br", "org.br", "gov.br", "edu.br", "art.br", "eti.br",
+    "com.mx", "net.mx", "org.mx", "gob.mx", "edu.mx",
+    "com.ar", "net.ar", "org.ar", "gob.ar", "edu.ar",
+    "com.co", "net.co", "org.co", "gov.co", "edu.co",
+    "com.pe", "net.pe", "org.pe", "gob.pe", "edu.pe",
+    "com.ve", "com.ec", "com.uy", "com.py", "com.bo",
+    "com.tr", "net.tr", "org.tr", "gov.tr", "edu.tr",
+    "co.za", "net.za", "org.za", "gov.za", "ac.za", "web.za",
+    "com.ng", "org.ng", "gov.ng", "edu.ng", "com.gh", "com.eg", "com.sa", "com.qa", "com.kw", "co.ke", "co.tz", "co.ug", "co.zw",
+    "co.il", "org.il", "ac.il", "gov.il", "co.ae",
+    "com.ua", "com.pl", "com.ro", "com.ru", "com.gr", "com.pt", "com.es", "com.cy", "com.mt",
+    "com.lk", "com.np", "com.mm", "com.kh", "com.la", "com.bn", "com.mo", "com.fj", "com.pg"
+]);
+
+// Takes whatever was typed (a link, a domain, a subdomain...) and returns only the host name.
+function extractHostname(value) {
+    let host = value.trim().toLowerCase();
+
+    host = host.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");  // https://  ftp://  etc.
+    host = host.replace(/^\/\//, "");                      // protocol-less links  //example.com
+    host = host.split(/[\/?#]/)[0];                        // drop the path, ?query and #section
+    host = host.split("@").pop();                          // drop user:password@
+    host = host.replace(/:\d*$/, "");                      // drop :port
+
+    return host.replace(/\.+$/, "");
+}
+
+// Keeps only the main domain: vince.benavidezz.com -> benavidezz.com, www.example.co.uk -> example.co.uk
+function getRootDomain(host) {
+    if (/^\d+(\.\d+){3}$/.test(host)) return host; // an IP address is not a domain; leave it so it gets rejected
+
+    const labels = host.split(".").filter(Boolean);
+
+    if (labels.length <= 2) return labels.join(".");
+
+    const lastTwo = labels.slice(-2).join(".");
+
+    return MULTI_PART_SUFFIXES.has(lastTwo)
+        ? labels.slice(-3).join(".")
+        : lastTwo;
+}
+
 function normalizeDomain(value) {
-    let domain = value.trim().toLowerCase();
-
-    domain = domain.replace(/^https?:\/\//, "");
-    domain = domain.split("/")[0];
-    domain = domain.split("?")[0];
-    domain = domain.split("#")[0];
-    domain = domain.split(":")[0];
-    domain = domain.replace(/^www\./, "");
-
-    return domain.replace(/\.$/, "");
+    return getRootDomain(extractHostname(value));
 }
 
 function isValidDomain(domain) {
     if (!domain || domain.length > 253 || !domain.includes(".")) return false;
+
+    if (/^\d+$/.test(domain.split(".").pop())) return false; // numeric endings (IP addresses) are not domains
 
     return domain.split(".").every(label =>
         label.length >= 1 &&
@@ -230,17 +301,36 @@ async function fetchIPOrganization(ip) {
 
 /* ---------- registration data (RDAP) ---------- */
 async function fetchRDAP(domain) {
-    const response = await fetch(`${RDAP_DOMAIN_API}${encodeURIComponent(domain)}`, {
-        headers: { Accept: "application/rdap+json" }
-    });
+    const name = encodeURIComponent(domain);
+    const ending = domain.split(".").pop();
 
-    if (!response.ok) {
-        if (response.status === 404) throw new Error("Registration information was not found for this domain.");
-        if (response.status === 429) throw new Error("Too many requests. Please try again later.");
-        throw new Error(`Registration lookup failed. Server returned ${response.status}.`);
+    // Endings missing from IANA's list go to their registry first; everything else uses rdap.org.
+    const urls = [];
+    if (DIRECT_RDAP_SERVERS[ending]) urls.push(`${DIRECT_RDAP_SERVERS[ending]}${name}`);
+    urls.push(`${RDAP_DOMAIN_API}${name}`);
+
+    let lastStatus = 0;
+
+    for (const url of urls) {
+        try {
+            const response = await fetch(url, { headers: { Accept: "application/rdap+json" } });
+
+            if (response.ok) return await response.json();
+
+            lastStatus = response.status;
+            if (response.status === 429) break;
+        } catch {
+            // network or browser-permission problem with this server: try the next one
+        }
     }
 
-    return response.json();
+    if (lastStatus === 429) throw new Error("Too many requests. Please try again later.");
+    if (lastStatus === 404 || lastStatus === 0) {
+        throw new Error(
+            `Registration information could not be loaded for this domain. The .${ending} registry may not share public RDAP data — open the whois Reference link to check.`
+        );
+    }
+    throw new Error(`Registration lookup failed. Server returned ${lastStatus}.`);
 }
 
 function formatDate(value) {
